@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Night Archivist's Study — an escape room</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<main id="stage" aria-label="The Night Archivist's Study escape room">
+  <canvas id="room" width="1280" height="720"></canvas>
+
+  <header id="hud">
+    <div id="title-block">
+      <h1>The Night Archivist's Study</h1>
+      <p id="objective">Escape: open all <strong>three locks</strong> on the door.</p>
+    </div>
+    <div id="lock-status" aria-label="Lock status"></div>
+    <div id="hud-right">
+      <div id="clock-box"><span id="timer">00:00</span><span id="moves">0 moves</span></div>
+      <button id="hint-btn" type="button">Hint</button>
+      <button id="restart-btn" type="button">Restart</button>
+    </div>
+  </header>
+
+  <div id="hotspots"></div>
+  <div id="tooltip" hidden></div>
+
+  <section id="panel" hidden aria-live="polite"></section>
+
+  <footer id="bottom-bar">
+    <div id="inventory-wrap">
+      <span id="inventory-label">INVENTORY</span>
+      <div id="inventory"></div>
+    </div>
+    <p id="message" role="status" aria-live="polite"></p>
+  </footer>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
