@@ -1,0 +1,137 @@
+/* The Night Archivist's Study — stage, HUD, hotspots, panels, inventory. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0b0e14; overflow: hidden;
+  font-family: Georgia, "Times New Roman", serif; color: #f3e9d2; }
+#stage { position: relative; width: 1280px; height: 720px; margin: 0 auto;
+  transform-origin: top left; box-shadow: 0 0 80px rgba(0,0,0,.8); }
+#room { position: absolute; inset: 0; width: 1280px; height: 720px; display: block; }
+
+/* ---------- HUD ---------- */
+#hud { position: absolute; top: 0; left: 0; right: 0; height: 74px;
+  display: flex; align-items: center; gap: 18px; padding: 8px 18px;
+  background: linear-gradient(180deg, rgba(10,12,20,.92), rgba(10,12,20,.55) 80%, transparent); }
+#title-block h1 { margin: 0; font-size: 27px; letter-spacing: .4px; color: #ffd98a;
+  text-shadow: 0 2px 10px rgba(0,0,0,.9); white-space: nowrap; }
+#objective { margin: 2px 0 0; font-size: 15px; color: #e8dcc0; white-space: nowrap; }
+#objective strong { color: #ffd98a; }
+#lock-status { display: flex; gap: 8px; margin-left: auto; }
+.lock-chip { display: flex; align-items: center; gap: 7px; padding: 7px 12px;
+  border: 1px solid rgba(255,217,138,.45); border-radius: 999px;
+  background: rgba(16,18,28,.82); font-size: 14px; letter-spacing: .6px; white-space: nowrap; }
+.lock-chip .dot { width: 11px; height: 11px; border-radius: 50%; background: #e4572e;
+  box-shadow: 0 0 8px #e4572e; }
+.lock-chip.open { border-color: rgba(126,231,160,.7); color: #b9f4c9; }
+.lock-chip.open .dot { background: #57d977; box-shadow: 0 0 8px #57d977; }
+#hud-right { display: flex; align-items: center; gap: 10px; }
+#clock-box { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+#timer { font-size: 22px; font-variant-numeric: tabular-nums; color: #fff3d6; }
+#moves { font-size: 12.5px; color: #cbbd97; }
+#hud button, .panel-btn { font-family: inherit; cursor: pointer; border-radius: 9px;
+  border: 1px solid rgba(255,217,138,.6); background: #2a2135; color: #ffe9b8;
+  padding: 9px 16px; font-size: 15px; transition: background .15s, transform .1s; }
+#hud button:hover:not(:disabled), .panel-btn:hover { background: #3d2f4d; }
+#hud button:active, .panel-btn:active { transform: translateY(1px); }
+#hud button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- hotspots ---------- */
+#hotspots { position: absolute; inset: 0; }
+.hotspot { position: absolute; background: transparent; border: 2px solid transparent;
+  border-radius: 12px; cursor: pointer; padding: 0; }
+.hotspot:hover, .hotspot:focus-visible { border-color: rgba(255,217,138,.95);
+  background: rgba(255,217,138,.10); box-shadow: 0 0 0 2px rgba(0,0,0,.35), 0 0 24px rgba(255,196,86,.45);
+  outline: none; }
+.hotspot .tag { position: absolute; left: 50%; top: -14px; transform: translateX(-50%);
+  background: rgba(12,12,20,.92); color: #ffd98a; border: 1px solid rgba(255,217,138,.6);
+  font-size: 13px; letter-spacing: .5px; padding: 3px 10px; border-radius: 999px;
+  white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.hotspot:hover .tag, .hotspot:focus-visible .tag { opacity: 1; }
+#tooltip { position: absolute; pointer-events: none; z-index: 30;
+  background: rgba(12,12,20,.94); border: 1px solid rgba(255,217,138,.65); color: #ffe9b8;
+  font-size: 14px; padding: 5px 11px; border-radius: 8px; }
+
+/* ---------- bottom bar: inventory + message ---------- */
+#bottom-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 96px;
+  display: flex; align-items: center; gap: 20px; padding: 10px 18px;
+  background: linear-gradient(0deg, rgba(10,12,20,.96) 55%, rgba(10,12,20,.55) 85%, transparent); }
+#inventory-wrap { display: flex; align-items: center; gap: 12px; }
+#inventory-label { margin-left: 6px; font-size: 13px; letter-spacing: 2.5px; color: #ffd98a;
+  writing-mode: vertical-rl; transform: rotate(180deg); }
+#inventory { display: flex; gap: 10px; }
+.slot { width: 76px; height: 68px; border-radius: 12px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px; text-align: center;
+  border: 1.5px dashed rgba(255,217,138,.35); background: rgba(20,22,34,.75); color: #8f8468;
+  font-size: 11.5px; padding: 4px; }
+.slot.filled { border-style: solid; border-color: rgba(255,217,138,.85);
+  background: linear-gradient(160deg, #342a45, #1d1830); color: #ffe9b8; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+.slot.filled:hover { border-color: #ffd98a; background: linear-gradient(160deg, #43355c, #251d3d); }
+.slot .icon { font-size: 27px; line-height: 1; }
+#message { flex: 1; margin: 0; font-size: 17.5px; line-height: 1.35; color: #f6ecd4;
+  text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+#message b { color: #ffd98a; }
+
+/* ---------- close-up panels ---------- */
+#panel { position: absolute; z-index: 40; top: 96px; right: 34px; width: 404px;
+  background: linear-gradient(165deg, #262038, #171226 70%); border: 2px solid rgba(255,217,138,.75);
+  border-radius: 18px; padding: 20px 22px 18px; box-shadow: 0 24px 60px rgba(0,0,0,.75); }
+#panel h2 { margin: 0 34px 6px 0; font-size: 24px; color: #ffd98a; }
+#panel p { margin: 6px 0; font-size: 16px; line-height: 1.45; color: #efe3c6; }
+#panel .clue-note { background: #f7e8bd; color: #4a3418; border-radius: 6px; padding: 10px 14px;
+  font-style: italic; transform: rotate(-1.2deg); box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+#panel .clue-note b { color: #7a2d12; }
+#panel-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px;
+  border-radius: 50%; border: 1px solid rgba(255,217,138,.6); background: #2a2135;
+  color: #ffe9b8; font-size: 17px; cursor: pointer; }
+.panel-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.panel-btn.primary { background: #7a4a16; border-color: #ffcf7d; color: #fff3d6; font-weight: bold; }
+.panel-btn.primary:hover { background: #96600f; }
+
+/* keypad */
+#keypad-display { font-size: 38px; letter-spacing: 14px; text-align: center; min-height: 54px;
+  background: #0d1a12; color: #7dffa8; border: 1px solid #2e5c3e; border-radius: 10px;
+  padding: 6px 0 2px 14px; font-family: "Courier New", monospace; margin: 12px 0; }
+#keypad-display.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.keypad-grid button { font-family: inherit; font-size: 23px; padding: 12px 0; cursor: pointer;
+  border-radius: 11px; border: 1px solid rgba(255,217,138,.5);
+  background: linear-gradient(180deg, #3a2f52, #241b38); color: #ffe9b8; }
+.keypad-grid button:hover { background: linear-gradient(180deg, #4c3e6b, #2e2347); }
+
+/* rotary dial */
+#dial-wrap { display: flex; align-items: center; gap: 16px; margin: 10px 0 4px; }
+#dial { position: relative; width: 168px; height: 168px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 38% 34%, #6b5a8f, #33264f 62%, #1c1430);
+  border: 4px solid #c9a24d; box-shadow: inset 0 0 30px rgba(0,0,0,.65), 0 10px 26px rgba(0,0,0,.6); }
+#dial .tick { position: absolute; left: 50%; top: 50%; font-size: 12.5px; color: #ffe9b8;
+  transform-origin: 0 0; }
+#dial-pointer { position: absolute; left: 50%; top: 6px; width: 0; height: 0; z-index: 2;
+  border-left: 9px solid transparent; border-right: 9px solid transparent;
+  border-top: 15px solid #ffcf7d; transform: translateX(-50%); }
+#dial-face { position: absolute; inset: 34px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #463663, #211838);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px; color: #ffd98a; font-variant-numeric: tabular-nums;
+  transition: transform .18s ease-out; }
+#dial-face::before { content: ""; position: absolute; top: 7px; left: 50%; width: 5px; height: 16px;
+  background: #ffcf7d; border-radius: 3px; transform: translateX(-50%); }
+#dial-face span { display: inline-block; transition: transform .18s ease-out; }
+.dial-side { flex: 1; }
+#dial-entered { font-size: 21px; letter-spacing: 2px; color: #b9f4c9; min-height: 28px; }
+.dial-btns { display: flex; gap: 8px; margin-top: 8px; }
+.dial-btns button { flex: 1; font-family: inherit; font-size: 19px; padding: 9px 0; cursor: pointer;
+  border-radius: 10px; border: 1px solid rgba(255,217,138,.55); background: #2a2135; color: #ffe9b8; }
+.dial-btns button:hover { background: #3d2f4d; }
+
+/* door lock list + win */
+.lock-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 9px 0;
+  border: 1px solid rgba(255,217,138,.4); border-radius: 12px; background: rgba(0,0,0,.28); }
+.lock-row .state { font-size: 22px; }
+.lock-row .what { flex: 1; }
+.lock-row .what b { display: block; font-size: 17px; color: #ffe9b8; }
+.lock-row .what span { font-size: 14px; color: #cbbd97; }
+.lock-row.done { border-color: rgba(126,231,160,.65); }
+#panel.win { top: 120px; right: 50%; transform: translateX(50%); width: 520px; text-align: center; }
+#panel.win h2 { margin-right: 0; font-size: 38px; }
+#panel.win .stats { font-size: 20px; color: #b9f4c9; }
+#panel.win .panel-actions { justify-content: center; }
